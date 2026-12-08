@@ -56,12 +56,49 @@ header p{margin:6px 0 14px;color:var(--mut)}
 .sv button{transition:transform .1s}.sv button:active{transform:scale(.85)}
 .ph img{animation:up .5s backwards}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#nameScreen{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;align-items:center;justify-content:center;padding:24px}
+#nameScreen[hidden]{display:none}
+#nameScreen .box{width:100%;max-width:380px;text-align:center}
+#nameScreen h2{font-size:32px;font-weight:800;line-height:1.1;margin:0 0 10px;letter-spacing:-.5px}
+#nameScreen p{color:var(--mut);margin:0 0 24px}
+#nameInput{width:100%;border:2px solid var(--ln);background:var(--card);color:var(--ink);border-radius:16px;padding:16px;font:inherit;font-size:20px;text-align:center;outline:0}
+#nameInput:focus{border-color:var(--ac)}
+#nameBtn{width:100%;margin-top:14px;background:var(--ac);color:#fff;border:0;border-radius:16px;padding:16px;font:700 17px inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(232,85,61,.4);transition:transform .15s}
+#nameBtn:active{transform:scale(.98)}
+#nameBtn:disabled{opacity:.4}
+#userBadge{display:none;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;font-weight:600;color:var(--mut)}
+#userBadge.show{display:flex}
+#userBadge b{color:var(--ink)}
+#userBadge button{background:none;border:0;color:var(--ac);font:600 13px inherit;font-family:inherit;cursor:pointer;padding:2px 6px;border-radius:8px}
+#userBadge button:hover{background:var(--tag)}
+
+/* Стили для видео */
+.video-wrapper{position:relative;width:100%;padding-bottom:56.25%;height:0;margin:20px 0;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 4px 12px rgba(0,0,0,.1);}
+.video-wrapper iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;}
 </style></head><body>
-<header><h1>Что <span>готовим?</span></h1><p>Выбери блюдо, а мне придёт сообщение</p><input id="q" type="search" placeholder="Найти блюдо"></header>
+
+<div id="nameScreen" hidden>
+  <div class="box">
+    <h2>Как вас зовут?</h2>
+    <p>Имя нужно один раз — потом вы сможете выбрать блюдо</p>
+    <input id="nameInput" type="text" maxlength="30" placeholder="Ваше имя" autocomplete="given-name" autocapitalize="words">
+    <button id="nameBtn" disabled>Продолжить</button>
+  </div>
+</div>
+
+<header>
+  <h1>Что <span>готовим?</span></h1>
+  <div id="userBadge"></div>
+  <p>Выбери блюдо, а мне придёт сообщение</p>
+  <input id="q" type="search" placeholder="Найти блюдо">
+</header>
 <div id="g"></div><div id="dt" hidden></div><div id="toast"></div>
 <script>
-// Фото кладём в папку photos/ рядом с index.html. Имя файла = второй элемент блюда + .jpg
 const D=[["Фрикадельки из курицы с булгуром в сливочно-томатном соусе","frikadelki-bulgur"],["Курица с луком","kuritsa-s-lukom"],["Курица с вишней","kuritsa-s-vishney"],["Карбонара","karbonara"],["Болоньезе","bolonyeze"],["Чкмерули","chkmeruli"],["Ризотто с креветками","rizotto-s-krevetkami"],["Хрустящие куриные крылья","krylya-hrustyashie"],["Курица на соли","kuritsa-na-soli"],["Пилав с курицей и изюмом","plov-s-kuritsey"],["Бефстроганов","befstroganov"],["Фаршированный перец","farshirovanny-perets"],["Гратен картофельный","graten-kartofelny"],["Запеканка с рисом, курицей, кукурузой и овощами","zapekanka-s-risom"],["Куриная печень в сметане","pechen-v-smetane"],["Куриная печень со сливами","pechen-so-slivami"],["Ребра свиные","rebra-svinye"],["Соба","soba"],["Шницель свиной","shnitsel-svinoy"],["Гуляш","gulyash"],["Паста с фетой и чери","pasta-feta-cheri"],["Говядина запечённая","govyadina-zapechennaya"],["Лазанья","lazanya"],["Картошка жареная","kartoshka-zharenaya"],["Драники","draniki"],["Рулет из куриной грудки в беконе","rulet-v-bekone"],["Рис с кальмарами и беконом с имбирем","ris-s-kalmarami"],["Чахохбили","chakhokhbili"],["Куриные шашлычки терияки","shashlychki-teriyaki"],["Треска с лимоном и каперсами","treska-s-limonom"],["Паста из птитима со шпинатом","ptitim-so-shpinatom"],["Фрикадельки с орзо","frikadelki-orzo"],["Куриные конвертики с начинкой","kurinye-konverty"]];
+
+// ВИДЕО ССЫЛКИ (коды видео)
+const V=["ROHu-gMwNzo","slYI1vdqQhA","OusQ4QPVQtQ","0jRxAf7GpUs","ipWb7NbTzgc","rEQAmACTlUc","jUdrqeLZi38","Pl5LXjWmFHg","uaEcNzftUAc","-UWalqK76dA","lnY_T4LkWa8","ixDpe_FQNqs","3LRplg3ETSE","_bKFtOhaM-8","_zB5INJWqrw","VJSgHq8JWBM","Omk3PxvcbvQ","z19dTlswe8Q","tUp-mmZjE0E","xrZuJAiXG64","8crw4hWvoME","f4zZAZgx5g0","Efg9wz6x35Y","UqyMvovrfUM","IjOJxL-vFK0","pL9Lniuzvhg","UOyDb6tqF0s","hVaMRRfNXdI","45QNo5oPkjU","ytz4bqb4u-k","AlD_M3n4qoY","a-7wLf9g_-I","hIf-6_bV4cc"];
+
 const R={0:["45 мин","4 порции","фарш куриный 500 г, лук 1, яйцо, булгур 1 ст., томаты в соку 400 г, сливки 150 мл, чеснок, томатная паста 2 ст.л.",[["0:00","Фарш + тёртый лук + яйцо, соль, перец. Скатать шарики."],["0:10","Обжарить фрикадельки до корочки, 5 мин. Убрать."],["0:15","В той же сковороде чеснок и томатная паста, 2 мин."],["0:20","Томаты, сливки, 150 мл воды, соль, щепотка сахара. Довести до кипения."],["0:25","Булгур и фрикадельки. Крышка, слабый огонь, 15 мин."],["0:40","Выключить, настоять 5 мин, зелень."]]],
 9:["1 ч 10 мин","4 порции","курица 700 г, рис 2 ст., морковь 2, лук 2, изюм горсть, зира, чеснок головка",[["0:00","Рис промыть и залить тёплой водой. Нарезать лук, морковь соломкой."],["0:10","Курицу обжарить в казане на сильном огне 8 мин."],["0:18","Лук и морковь, зира, соль. Жарить 10 мин."],["0:28","Кипяток на 1 см выше. Зирвак на слабом огне 15 мин."],["0:43","Рис ровно сверху, изюм, чеснок в центр. Вода на 1,5 см выше. Сильный огонь до испарения, ~10 мин."],["0:55","Собрать горкой, крышка, слабый огонь 12 мин."],["1:07","Не открывая, настоять 5 мин."]]],
 13:["1 ч","5 порций","рис 1 ст., филе курицы 500 г, кукуруза банка, перец, морковь, сыр 150 г, сметана 200 г, яйца 2",[["0:00","Поставить рис вариться (15 мин). Духовка 180°."],["0:05","Нарезать курицу кубиками, перец и морковь."],["0:15","Обжарить курицу с овощами 8 мин."],["0:25","Смешать с рисом и кукурузой. Сметана + яйца + соль, залить."],["0:30","В форму, сверху сыр. Запекать 25 мин."],["0:55","Достать, остудить 5 мин."]]],
@@ -95,24 +132,81 @@ const R={0:["45 мин","4 порции","фарш куриный 500 г, лук
 26:["20 мин","3 порции","рис 1 ст., кальмары 400 г, бекон 100 г, имбирь 2 см, чеснок 2 зубчика, соевый соус 2 ст.л., зелёный лук",[["0:00","Поставить рис, 15 мин."],["0:05","Кальмары почистить, порезать кольцами."],["0:10","Бекон жарить до хруста 5 мин."],["0:15","Имбирь и чеснок, 1 мин."],["0:16","Кальмары на сильном огне 2 мин, не дольше."],["0:18","Рис и соевый соус, 2 мин."],["0:20","Зелёный лук."]]],
 27:["1 ч 10 мин","4 порции","курица кусками 1,2 кг, лук 3, помидоры 5, чеснок 4 зубчика, паприка, хмели-сунели, кинза, масло, соль",[["0:00","Курицу порезать, посолить."],["0:05","Обжарить 10 мин."],["0:15","Лук, 5 мин."],["0:20","Помидоры без кожицы кубиками, специи."],["0:25","Тушить под крышкой 40 мин."],["1:05","Чеснок и кинза, 5 мин."]]],
 32:["55 мин","4 порции","куриное филе 2 грудки, сыр 100 г, ветчина 100 г, грибы 100 г, яйцо 1, сухари 100 г, мука, соль, перец",[["0:00","Духовка 200°. Грудки разрезать на пласты, отбить."],["0:10","На каждый пласт ветчину, сыр, грибы. Свернуть конвертом, закрепить."],["0:20","Обвалять в муке, яйце, сухарях."],["0:30","Запекать 20 мин, один раз перевернуть."],["0:50","Отдых 5 мин."]]]};
-// === НАСТРОЙКА Telegram: токен бота от @BotFather и chat_id получателя (см. README) ===
+
 const TG_TOKEN="9254854655:AAEZluqa7BxUtsPYDs_7FxRkgFT6qC5Q-0I",TG_CHAT="7140952660";
 const $=id=>document.getElementById(id),dt=$("dt"),g=$("g");
-const img=(d,cls)=>`<img src="photos/${d[1]}.jpg" alt="" loading="lazy" onerror="this.remove()">`;
-g.innerHTML=D.map((d,i)=>`<div class="c" style="--i:${i}" data-i="${i}" data-n="${d[0].toLowerCase()}"><div class="ph p${i%5}">${d[0][0]}${img(d)}</div><h3>${d[0]}</h3><small>${R[i][0]}</small></div>`).join("");
+const NAME_KEY="whatcook_name";
+let userName=localStorage.getItem(NAME_KEY)||"";
+
+function showNameScreen(){
+  const ns=$("nameScreen"),inp=$("nameInput"),btn=$("nameBtn");
+  ns.hidden=false;inp.value="";btn.disabled=true;
+  setTimeout(()=>inp.focus(),100);
+  inp.oninput=()=>{btn.disabled=inp.value.trim().length===0};
+  inp.onkeydown=e=>{if(e.key==="Enter"&&!btn.disabled)submitName()};
+  btn.onclick=submitName;
+  function submitName(){
+    const v=inp.value.trim();if(!v)return;
+    userName=v.slice(0,30);
+    localStorage.setItem(NAME_KEY,userName);
+    ns.hidden=true;updateUserBadge();
+    toast("Привет, "+userName+"! 👋");
+  }
+}
+
+function updateUserBadge(){
+  const b=$("userBadge");
+  if(!userName){b.classList.remove("show");return}
+  b.innerHTML=`Привет, <b>${escapeHTML(userName)}</b> <button id="changeName">сменить</button>`;
+  b.classList.add("show");
+  b.querySelector("#changeName").onclick=()=>{
+    localStorage.removeItem(NAME_KEY);userName="";showNameScreen();
+  };
+}
+
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+const img=(d)=>`<img src="photos/${d[1]}.jpg" alt="" loading="lazy" onerror="this.remove()">`;
+
+g.innerHTML=D.map((d,i)=>`<div class="c" style="--i:${i}" data-i="${i}" data-n="${d[0].toLowerCase()}"><div class="ph p${i%5}">${d[0][0]}${img(d)}</div><h3>${d[0]}</h3><small>${R[i]?R[i][0]:""}</small></div>`).join("");
+
 $("q").oninput=e=>{const v=e.target.value.trim().toLowerCase();g.querySelectorAll(".c").forEach(c=>c.hidden=!c.dataset.n.includes(v))};
 g.onclick=e=>{const c=e.target.closest(".c");if(c)openDish(+c.dataset.i)};
+
 function toast(t){const x=$("toast");x.textContent=t;x.style.display="block";setTimeout(()=>x.style.display="none",2500)}
-function openDish(i){const d=D[i],r=R[i];
-dt.innerHTML=`<button class="back">← Назад</button><div class="big p${i%5}">${d[0][0]}${img(d)}</div><div class="in"><h2>${d[0]}</h2>`+(r?`<span class="meta">${r[0]}</span><div class="lb">Состав</div><div class="sv">Порций<button class="mn">−</button><b id="sn">5</b><button class="pl">+</button></div><ul id="ing"></ul><div class="lb">Рецепт</div>`+r[3].map((s,j)=>`<div class="st" style="--k:${j}"><div class="tm">${s[0]}</div><div>${s[1]}</div></div>`).join(""):`<p class="meta">Рецепт скоро добавим</p>`)+`</div><div class="bar"><button class="want">Хочу это</button></div>`;
-if(r){const base=parseInt(r[1]);let n=5;const sc=x=>x.replace(/\d+(?:,\d+)?/g,m=>{let v=parseFloat(m.replace(",","."))*n/base;v=v>=50?Math.round(v/10)*10:Math.max(.5,Math.round(v*2)/2);return String(v).replace(".",",")});
-const up=()=>{$("sn").textContent=n;$("ing").innerHTML=r[2].split(", ").map(x=>`<li>${sc(x)}</li>`).join("")};
-dt.querySelector(".mn").onclick=()=>{if(n>1){n--;up()}};dt.querySelector(".pl").onclick=()=>{if(n<12){n++;up()}};up()}
-dt.hidden=false;dt.scrollTop=0;document.body.style.overflow="hidden";
-dt.querySelector(".back").onclick=()=>{dt.classList.add("out");setTimeout(()=>{dt.hidden=true;dt.classList.remove("out");document.body.style.overflow=""},200)};
-const b=dt.querySelector(".want");
-b.onclick=async()=>{b.disabled=true;b.textContent="Отправляю…";
-try{if(TG_TOKEN.startsWith("PASTE"))throw 0;const x=await fetch("https://api.telegram.org/bot"+TG_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:TG_CHAT,text:"🍽 Выбрали блюдо: "+d[0]})});
-if(!x.ok)throw 0;b.textContent="Отправлено ✓";b.classList.add("ok");toast("Сообщение отправлено")}
-catch(e){b.disabled=false;b.textContent="Хочу это";toast("Не отправилось, попробуй ещё раз")}}}
+
+function openDish(i){
+  const d=D[i],r=R[i],v=V[i];
+  dt.innerHTML=`<button class="back">← Назад</button><div class="big p${i%5}">${d[0][0]}${img(d)}</div><div class="in"><h2>${d[0]}</h2>`+
+  (v?`<div class="video-wrapper"><iframe src="https://www.youtube.com/embed/${v}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>`:"")+
+  (r?`<span class="meta">${r[0]}</span><div class="lb">Состав</div><div class="sv">Порций<button class="mn">−</button><b id="sn">5</b><button class="pl">+</button></div><ul id="ing"></ul><div class="lb">Рецепт</div>`+r[3].map((s,j)=>`<div class="st" style="--k:${j}"><div class="tm">${s[0]}</div><div>${s[1]}</div></div>`).join(""):`<p class="meta">Рецепт скоро добавим</p>`)+`</div><div class="bar"><button class="want">Хочу это</button></div>`;
+  
+  if(r){
+    const base=parseInt(r[1]);let n=5;
+    const sc=x=>x.replace(/\d+(?:,\d+)?/g,m=>{let v=parseFloat(m.replace(",","."))*n/base;v=v>=50?Math.round(v/10)*10:Math.max(.5,Math.round(v*2)/2);return String(v).replace(".",",")});
+    const up=()=>{$("sn").textContent=n;$("ing").innerHTML=r[2].split(", ").map(x=>`<li>${sc(x)}</li>`).join("")};
+    dt.querySelector(".mn").onclick=()=>{if(n>1){n--;up()}};
+    dt.querySelector(".pl").onclick=()=>{if(n<12){n++;up()}};
+    up();
+  }
+  
+  dt.hidden=false;dt.scrollTop=0;document.body.style.overflow="hidden";
+  dt.querySelector(".back").onclick=()=>{dt.classList.add("out");setTimeout(()=>{dt.hidden=true;dt.classList.remove("out");document.body.style.overflow=""},200)};
+  
+  const b=dt.querySelector(".want");
+  b.onclick=async()=>{
+    if(!userName){dt.hidden=true;document.body.style.overflow="";showNameScreen();return}
+    b.disabled=true;b.textContent="Отправляю…";
+    try{
+      if(TG_TOKEN.startsWith("PASTE"))throw 0;
+      const text="🍽 "+userName+" выбрал(а) блюдо: "+d[0];
+      const x=await fetch("https://api.telegram.org/bot"+TG_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:TG_CHAT,text})});
+      if(!x.ok)throw 0;
+      b.textContent="Отправлено ✓";b.classList.add("ok");toast("Сообщение отправлено");
+    }catch(e){b.disabled=false;b.textContent="Хочу это";toast("Не отправилось, попробуй ещё раз")}
+  };
+}
+
+updateUserBadge();
+if(!userName)showNameScreen();
 </script></body></html>
