@@ -104,7 +104,7 @@ header p{margin:6px 0 14px;color:var(--mut)}
 <div id="ingrModal">
   <div class="box">
     <h2>Что в холодильнике?</h2>
-    <p>Введите продукт на русском (курица, грудинка, картофель)</p>
+    <p>Введите продукты на русском (например: курица, грудинка)</p>
     <input id="ingrInput" type="text" placeholder="курица, картофель...">
     <div class="modal-actions">
       <button class="btn-cancel" id="ingrCancel">Отмена</button>
@@ -125,7 +125,6 @@ header p{margin:6px 0 14px;color:var(--mut)}
 </header>
 <div id="g"></div><div id="dt" hidden></div><div id="toast"></div>
 <script>
-// ТВОИ 33 БЛЮДА
 const D=[["Фрикадельки из курицы с булгуром","frikadelki-bulgur"],["Курица с луком","kuritsa-s-lukom"],["Курица с вишней","kuritsa-s-vishney"],["Карбонара","karbonara"],["Болоньезе","bolonyeze"],["Чкмерули","chkmeruli"],["Ризотто с креветками","rizotto-s-krevetkami"],["Хрустящие куриные крылья","krylya-hrustyashie"],["Курица на соли","kuritsa-na-soli"],["Пилав с курицей и изюмом","plov-s-kuritsey"],["Бефстроганов","befstroganov"],["Фаршированный перец","farshirovanny-perets"],["Гратен картофельный","graten-kartofelny"],["Запеканка с рисом и курицей","zapekanka-s-risom"],["Куриная печень в сметане","pechen-v-smetane"],["Куриная печень со сливами","pechen-so-slivami"],["Ребра свиные","rebra-svinye"],["Соба","soba"],["Шницель свиной","shnitsel-svinoy"],["Гуляш","gulyash"],["Паста с фетой и чери","pasta-feta-cheri"],["Говядина запечённая","govyadina-zapechennaya"],["Лазанья","lazanya"],["Картошка жареная","kartoshka-zharenaya"],["Драники","draniki"],["Рулет из курицы в беконе","rulet-v-bekone"],["Рис с кальмарами и беконом","ris-s-kalmarami"],["Чахохбили","chakhokhbili"],["Куриные шашлычки терияки","shashlychki-teriyaki"],["Треска с лимоном","treska-s-limonom"],["Паста из птитима","ptitim-so-shpinatom"],["Фрикадельки с орзо","frikadelki-orzo"],["Куриные конвертики","kurinye-konverty"]];
 
 const V=["ROHu-gMwNzo","slYI1vdqQhA","OusQ4QPVQtQ","0jRxAf7GpUs","ipWb7NbTzgc","rEQAmACTlUc","jUdrqeLZi38","Pl5LXjWmFHg","uaEcNzftUAc","-UWalqK76dA","lnY_T4LkWa8","ixDpe_FQNqs","3LRplg3ETSE","_bKFtOhaM-8","_zB5INJWqrw","VJSgHq8JWBM","Omk3PxvcbvQ","z19dTlswe8Q","tUp-mmZjE0E","xrZuJAiXG64","8crw4hWvoME","f4zZAZgx5g0","Efg9wz6x35Y","UqyMvovrfUM","IjOJxL-vFK0","pL9Lniuzvhg","UOyDb6tqF0s","hVaMRRfNXdI","45QNo5oPkjU","ytz4bqb4u-k","AlD_M3n4qoY","a-7wLf9g_-I","hIf-6_bV4cc"];
@@ -168,10 +167,6 @@ const TG_TOKEN="9254854655:AAEZluqa7BxUtsPYDs_7FxRkgFT6qC5Q-0I",TG_CHAT="1393996
 const $=id=>document.getElementById(id),dt=$("dt"),g=$("g");
 const NAME_KEY="whatcook_name";
 let userName=localStorage.getItem(NAME_KEY)||"";
-
-// === CORS ПРОКСИ ДЛЯ THEMEALDB ===
-// Этот прокси обходит блокировку браузера и позволяет загружать данные
-const CORS_PROXY = "https://corsproxy.io/?url=";
 
 function showNameScreen(){
   const ns=$("nameScreen"),inp=$("nameInput"),btn=$("nameBtn");
@@ -274,9 +269,7 @@ $("ingrSearch").onclick=async ()=>{
     // Переводим запрос на английский для базы
     const enQuery = await translateText(query, 'en');
     
-    // Используем прокси для обхода CORS
-    const apiUrl = `https://www.themealdb.com/api/json/v1/1/filter.php?i=${encodeURIComponent(enQuery)}`;
-    const res = await fetch(CORS_PROXY + encodeURIComponent(apiUrl));
+    const res = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?i=${encodeURIComponent(enQuery)}`);
     const data = await res.json();
     
     if(!data.meals) {
@@ -301,7 +294,7 @@ $("ingrSearch").onclick=async ()=>{
     toast("Найдено блюд: " + data.meals.length);
   } catch(e) {
     console.error(e);
-    g.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0;">Ошибка загрузки базы. Попробуйте еще раз.</p>`;
+    g.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0;">Ошибка загрузки базы</p>`;
   }
 };
 
@@ -310,8 +303,7 @@ window.openApiDish = async function(id) {
   dt.hidden = false; document.body.style.overflow = "hidden";
   
   try {
-    const apiUrl = `https://www.themealdb.com/api/json/v1/1/lookup.php?i=${id}`;
-    const res = await fetch(CORS_PROXY + encodeURIComponent(apiUrl));
+    const res = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${id}`);
     const data = await res.json();
     const meal = data.meals[0];
     
@@ -331,7 +323,9 @@ window.openApiDish = async function(id) {
     
     const instHtml = ruInst.split('\n').filter(p=>p.trim()).map(p => `<div class="st"><div class="tm">Шаг</div><div>${p}</div></div>`).join('');
     
-    const ingrHtmlBase = engIngr.map((item) => {
+    // Создаем HTML для ингредиентов
+    const ingrHtmlBase = engIngr.map((item, idx) => {
+       // Разделяем на ингредиент и граммовку (пример: "Chicken - 200g")
        const parts = item.split(" — ");
        return `<li data-ingr="${parts[0]}" data-amount="${parts[1]||''}">${item}</li>`;
     }).join('');
@@ -351,16 +345,21 @@ window.openApiDish = async function(id) {
     </div>
     <div class="bar"><button class="want">Хочу это</button></div>`;
     
+    // Логика изменения порций для API блюда
     let currentPortions = 2;
-    const basePortions = 2;
+    const basePortions = 2; // API TheMealDB обычно дает рецепты на 2-4 порции
     
     const updateApiIngredients = () => {
       const lis = dt.querySelectorAll("#api_ing li");
       lis.forEach(li => {
         const amountStr = li.getAttribute("data-amount");
         const ingrName = li.getAttribute("data-ingr");
-        if (!amountStr) { li.innerHTML = ingrName; return; }
+        if (!amountStr) {
+          li.innerHTML = ingrName;
+          return;
+        }
         
+        // Ищем числа в граммовке (например, "200g" или "1/2 cup")
         let newAmount = amountStr.replace(/(\d+(?:\.\d+)?)/g, (match) => {
           let num = parseFloat(match);
           let result = num * (currentPortions / basePortions);
