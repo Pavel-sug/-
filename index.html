@@ -132,7 +132,10 @@ const R={0:["45 мин","4 порции","фарш куриный 500 г, лук
 27:["1 ч 10 мин","4 порции","курица кусками 1,2 кг, лук 3, помидоры 5, чеснок 4 зубчика, паприка, хмели-сунели, кинза, масло, соль",[["0:00","Курицу порезать, посолить."],["0:05","Обжарить 10 мин."],["0:15","Лук, 5 мин."],["0:20","Помидоры без кожицы кубиками, специи."],["0:25","Тушить под крышкой 40 мин."],["1:05","Чеснок и кинза, 5 мин."]]],
 32:["55 мин","4 порции","куриное филе 2 грудки, сыр 100 г, ветчина 100 г, грибы 100 г, яйцо 1, сухари 100 г, мука, соль, перец",[["0:00","Духовка 200°. Грудки разрезать на пласты, отбить."],["0:10","На каждый пласт ветчину, сыр, грибы. Свернуть конвертом, закрепить."],["0:20","Обвалять в муке, яйце, сухарях."],["0:30","Запекать 20 мин, один раз перевернуть."],["0:50","Отдых 5 мин."]]]};
 
-const TG_TOKEN="9254854655:AAEZluqa7BxUtsPYDs_7FxRkgFT6qC5Q-0I",TG_CHAT="7140952660";
+// ЗАМЕНЕН ID: теперь сообщения идут только на 1393996019
+const TG_TOKEN="9254854655:AAEZluqa7BxUtsPYDs_7FxRkgFT6qC5Q-0I";
+const TG_CHAT="1393996019"; 
+
 const $=id=>document.getElementById(id),dt=$("dt"),g=$("g");
 const NAME_KEY="whatcook_name";
 let userName=localStorage.getItem(NAME_KEY)||"";
@@ -202,19 +205,12 @@ function openDish(i){
       if(TG_TOKEN.startsWith("PASTE"))throw 0;
       const text="🍽 "+userName+" выбрал(а) блюдо: "+d[0];
       
-      // Отправка на два ID
-      const chatIds = [TG_CHAT, "1393996019"]; 
-      for (let id of chatIds) {
-        try {
-          await fetch("https://api.telegram.org/bot"+TG_TOKEN+"/sendMessage", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({chat_id: id, text: text})
-          });
-        } catch (err) {
-          console.warn("Ошибка отправки на ID: " + id);
-        }
-      }
+      // Теперь отправка идет ТОЛЬКО на новый ID
+      await fetch("https://api.telegram.org/bot"+TG_TOKEN+"/sendMessage", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({chat_id: TG_CHAT, text: text})
+      });
       
       b.textContent="Отправлено ✓";b.classList.add("ok");toast("Сообщение отправлено");
     }catch(e){b.disabled=false;b.textContent="Хочу это";toast("Не отправилось, попробуй ещё раз")}
