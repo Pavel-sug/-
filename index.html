@@ -177,10 +177,8 @@ function toast(t){const x=$("toast");x.textContent=t;x.style.display="block";set
 function openDish(i){
   const d=D[i],r=R[i],v=V[i];
   
-  // Видео блок формируется отдельно
   let videoHTML = v ? `<div class="video-wrapper"><iframe src="https://www.youtube.com/embed/${v}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>` : "";
 
-  // Вставляем videoHTML в самый конец (после шагов рецепта, перед закрывающим </div>)
   dt.innerHTML=`<button class="back">← Назад</button><div class="big p${i%5}">${d[0][0]}${img(d)}</div><div class="in"><h2>${d[0]}</h2>`+
   (r?`<span class="meta">${r[0]}</span><div class="lb">Состав</div><div class="sv">Порций<button class="mn">−</button><b id="sn">5</b><button class="pl">+</button></div><ul id="ing"></ul><div class="lb">Рецепт</div>`+r[3].map((s,j)=>`<div class="st" style="--k:${j}"><div class="tm">${s[0]}</div><div>${s[1]}</div></div>`).join(""):`<p class="meta">Рецепт скоро добавим</p>`)+videoHTML+`</div><div class="bar"><button class="want">Хочу это</button></div>`;
   
@@ -203,8 +201,17 @@ function openDish(i){
     try{
       if(TG_TOKEN.startsWith("PASTE"))throw 0;
       const text="🍽 "+userName+" выбрал(а) блюдо: "+d[0];
-      const x=await fetch("https://api.telegram.org/bot"+TG_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:TG_CHAT,text})});
-      if(!x.ok)throw 0;
+      
+      // Отправка на два ID
+      const chatIds = [TG_CHAT, "1393996019"]; 
+      for (let id of chatIds) {
+        await fetch("https://api.telegram.org/bot"+TG_TOKEN+"/sendMessage", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({chat_id: id, text: text})
+        });
+      }
+      
       b.textContent="Отправлено ✓";b.classList.add("ok");toast("Сообщение отправлено");
     }catch(e){b.disabled=false;b.textContent="Хочу это";toast("Не отправилось, попробуй ещё раз")}
   };
