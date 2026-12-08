@@ -72,8 +72,8 @@ header p{margin:6px 0 14px;color:var(--mut)}
 #userBadge button{background:none;border:0;color:var(--ac);font:600 13px inherit;font-family:inherit;cursor:pointer;padding:2px 6px;border-radius:8px}
 #userBadge button:hover{background:var(--tag)}
 
-/* Стили для видео */
-.video-wrapper{position:relative;width:100%;padding-bottom:56.25%;height:0;margin:20px 0;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 4px 12px rgba(0,0,0,.1);}
+/* Стили для видео внизу */
+.video-wrapper{position:relative;width:100%;padding-bottom:56.25%;height:0;margin:30px 0 10px;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 4px 12px rgba(0,0,0,.1);}
 .video-wrapper iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;}
 </style></head><body>
 
@@ -96,7 +96,6 @@ header p{margin:6px 0 14px;color:var(--mut)}
 <script>
 const D=[["Фрикадельки из курицы с булгуром в сливочно-томатном соусе","frikadelki-bulgur"],["Курица с луком","kuritsa-s-lukom"],["Курица с вишней","kuritsa-s-vishney"],["Карбонара","karbonara"],["Болоньезе","bolonyeze"],["Чкмерули","chkmeruli"],["Ризотто с креветками","rizotto-s-krevetkami"],["Хрустящие куриные крылья","krylya-hrustyashie"],["Курица на соли","kuritsa-na-soli"],["Пилав с курицей и изюмом","plov-s-kuritsey"],["Бефстроганов","befstroganov"],["Фаршированный перец","farshirovanny-perets"],["Гратен картофельный","graten-kartofelny"],["Запеканка с рисом, курицей, кукурузой и овощами","zapekanka-s-risom"],["Куриная печень в сметане","pechen-v-smetane"],["Куриная печень со сливами","pechen-so-slivami"],["Ребра свиные","rebra-svinye"],["Соба","soba"],["Шницель свиной","shnitsel-svinoy"],["Гуляш","gulyash"],["Паста с фетой и чери","pasta-feta-cheri"],["Говядина запечённая","govyadina-zapechennaya"],["Лазанья","lazanya"],["Картошка жареная","kartoshka-zharenaya"],["Драники","draniki"],["Рулет из куриной грудки в беконе","rulet-v-bekone"],["Рис с кальмарами и беконом с имбирем","ris-s-kalmarami"],["Чахохбили","chakhokhbili"],["Куриные шашлычки терияки","shashlychki-teriyaki"],["Треска с лимоном и каперсами","treska-s-limonom"],["Паста из птитима со шпинатом","ptitim-so-shpinatom"],["Фрикадельки с орзо","frikadelki-orzo"],["Куриные конвертики с начинкой","kurinye-konverty"]];
 
-// ВИДЕО ССЫЛКИ (коды видео)
 const V=["ROHu-gMwNzo","slYI1vdqQhA","OusQ4QPVQtQ","0jRxAf7GpUs","ipWb7NbTzgc","rEQAmACTlUc","jUdrqeLZi38","Pl5LXjWmFHg","uaEcNzftUAc","-UWalqK76dA","lnY_T4LkWa8","ixDpe_FQNqs","3LRplg3ETSE","_bKFtOhaM-8","_zB5INJWqrw","VJSgHq8JWBM","Omk3PxvcbvQ","z19dTlswe8Q","tUp-mmZjE0E","xrZuJAiXG64","8crw4hWvoME","f4zZAZgx5g0","Efg9wz6x35Y","UqyMvovrfUM","IjOJxL-vFK0","pL9Lniuzvhg","UOyDb6tqF0s","hVaMRRfNXdI","45QNo5oPkjU","ytz4bqb4u-k","AlD_M3n4qoY","a-7wLf9g_-I","hIf-6_bV4cc"];
 
 const R={0:["45 мин","4 порции","фарш куриный 500 г, лук 1, яйцо, булгур 1 ст., томаты в соку 400 г, сливки 150 мл, чеснок, томатная паста 2 ст.л.",[["0:00","Фарш + тёртый лук + яйцо, соль, перец. Скатать шарики."],["0:10","Обжарить фрикадельки до корочки, 5 мин. Убрать."],["0:15","В той же сковороде чеснок и томатная паста, 2 мин."],["0:20","Томаты, сливки, 150 мл воды, соль, щепотка сахара. Довести до кипения."],["0:25","Булгур и фрикадельки. Крышка, слабый огонь, 15 мин."],["0:40","Выключить, настоять 5 мин, зелень."]]],
@@ -177,9 +176,12 @@ function toast(t){const x=$("toast");x.textContent=t;x.style.display="block";set
 
 function openDish(i){
   const d=D[i],r=R[i],v=V[i];
+  
+  // Видео теперь вставляется в самом конце, после всех шагов рецепта
+  let videoHTML = v ? `<div class="video-wrapper"><iframe src="https://www.youtube.com/embed/${v}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>` : "";
+
   dt.innerHTML=`<button class="back">← Назад</button><div class="big p${i%5}">${d[0][0]}${img(d)}</div><div class="in"><h2>${d[0]}</h2>`+
-  (v?`<div class="video-wrapper"><iframe src="https://www.youtube.com/embed/${v}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>`:"")+
-  (r?`<span class="meta">${r[0]}</span><div class="lb">Состав</div><div class="sv">Порций<button class="mn">−</button><b id="sn">5</b><button class="pl">+</button></div><ul id="ing"></ul><div class="lb">Рецепт</div>`+r[3].map((s,j)=>`<div class="st" style="--k:${j}"><div class="tm">${s[0]}</div><div>${s[1]}</div></div>`).join(""):`<p class="meta">Рецепт скоро добавим</p>`)+`</div><div class="bar"><button class="want">Хочу это</button></div>`;
+  (r?`<span class="meta">${r[0]}</span><div class="lb">Состав</div><div class="sv">Порций<button class="mn">−</button><b id="sn">5</b><button class="pl">+</button></div><ul id="ing"></ul><div class="lb">Рецепт</div>`+r[3].map((s,j)=>`<div class="st" style="--k:${j}"><div class="tm">${s[0]}</div><div>${s[1]}</div></div>`).join(""):`<p class="meta">Рецепт скоро добавим</p>`)+videoHTML+`</div><div class="bar"><button class="want">Хочу это</button></div>`;
   
   if(r){
     const base=parseInt(r[1]);let n=5;
