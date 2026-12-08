@@ -205,11 +205,15 @@ function openDish(i){
       // Отправка на два ID
       const chatIds = [TG_CHAT, "1393996019"]; 
       for (let id of chatIds) {
-        await fetch("https://api.telegram.org/bot"+TG_TOKEN+"/sendMessage", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({chat_id: id, text: text})
-        });
+        try {
+          await fetch("https://api.telegram.org/bot"+TG_TOKEN+"/sendMessage", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({chat_id: id, text: text})
+          });
+        } catch (err) {
+          console.warn("Ошибка отправки на ID: " + id);
+        }
       }
       
       b.textContent="Отправлено ✓";b.classList.add("ok");toast("Сообщение отправлено");
