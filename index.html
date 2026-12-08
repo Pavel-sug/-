@@ -104,8 +104,8 @@ header p{margin:6px 0 14px;color:var(--mut)}
 <div id="ingrModal">
   <div class="box">
     <h2>Что в холодильнике?</h2>
-    <p>Введите продукты через запятую (например: грудинка, рис)</p>
-    <input id="ingrInput" type="text" placeholder="грудинка, картошка...">
+    <p>Введите продукт на английском (chicken, beef, potato)</p>
+    <input id="ingrInput" type="text" placeholder="chicken, beef, potato...">
     <div class="modal-actions">
       <button class="btn-cancel" id="ingrCancel">Отмена</button>
       <button class="btn-search" id="ingrSearch">Найти блюда</button>
@@ -124,7 +124,6 @@ header p{margin:6px 0 14px;color:var(--mut)}
   <input id="q" type="search" placeholder="Найти блюдо">
 </header>
 <div id="g"></div><div id="dt" hidden></div><div id="toast"></div>
-<script src="recipes.js"></script>
 <script>
 // ТВОИ 33 БЛЮДА
 const D=[["Фрикадельки из курицы с булгуром","frikadelki-bulgur"],["Курица с луком","kuritsa-s-lukom"],["Курица с вишней","kuritsa-s-vishney"],["Карбонара","karbonara"],["Болоньезе","bolonyeze"],["Чкмерули","chkmeruli"],["Ризотто с креветками","rizotto-s-krevetkami"],["Хрустящие куриные крылья","krylya-hrustyashie"],["Курица на соли","kuritsa-na-soli"],["Пилав с курицей и изюмом","plov-s-kuritsey"],["Бефстроганов","befstroganov"],["Фаршированный перец","farshirovanny-perets"],["Гратен картофельный","graten-kartofelny"],["Запеканка с рисом и курицей","zapekanka-s-risom"],["Куриная печень в сметане","pechen-v-smetane"],["Куриная печень со сливами","pechen-so-slivami"],["Ребра свиные","rebra-svinye"],["Соба","soba"],["Шницель свиной","shnitsel-svinoy"],["Гуляш","gulyash"],["Паста с фетой и чери","pasta-feta-cheri"],["Говядина запечённая","govyadina-zapechennaya"],["Лазанья","lazanya"],["Картошка жареная","kartoshka-zharenaya"],["Драники","draniki"],["Рулет из курицы в беконе","rulet-v-bekone"],["Рис с кальмарами и беконом","ris-s-kalmarami"],["Чахохбили","chakhokhbili"],["Куриные шашлычки терияки","shashlychki-teriyaki"],["Треска с лимоном","treska-s-limonom"],["Паста из птитима","ptitim-so-shpinatom"],["Фрикадельки с орзо","frikadelki-orzo"],["Куриные конвертики","kurinye-konverty"]];
@@ -245,39 +244,6 @@ function openDish(i){
   };
 }
 
-window.openExtraDish = function(idx) {
-  const item = EXTRA[idx];
-  const name = item[0], ingr = item[1], time = item[2], ports = item[3], recipe = item[4];
-  const placeholder = `<div class="placeholder-img p${idx%5}">🍳</div>`;
-  
-  dt.innerHTML = `<button class="back">← Назад</button>
-  <div class="big p${idx%5}">${placeholder}</div>
-  <div class="in">
-    <h2>${name}</h2>
-    <span class="meta">${time} | ${ports}</span>
-    <div class="lb">Ингредиенты</div>
-    <ul><li>${ingr.split(', ').join('</li><li>')}</li></ul>
-    <div class="lb">Рецепт</div>
-    ${recipe.map((s,j)=>`<div class="st" style="--k:${j}"><div class="tm">${s[0]}</div><div>${s[1]}</div></div>`).join("")}
-  </div>
-  <div class="bar"><button class="want">Хочу это</button></div>`;
-  
-  dt.hidden=false; dt.scrollTop=0; document.body.style.overflow="hidden";
-  
-  dt.querySelector(".back").onclick=()=>{dt.classList.add("out");setTimeout(()=>{dt.hidden=true;dt.classList.remove("out");document.body.style.overflow=""},200)};
-  
-  const b=dt.querySelector(".want");
-  b.onclick=async()=>{
-    if(!userName){dt.hidden=true;document.body.style.overflow="";showNameScreen();return}
-    b.disabled=true;b.textContent="Отправляю…";
-    try{
-      const text="🍽 "+userName+" выбрал(а) блюдо: "+name;
-      await fetch("https://api.telegram.org/bot"+TG_TOKEN+"/sendMessage", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id: TG_CHAT, text: text})});
-      b.textContent="Отправлено ✓";b.classList.add("ok");toast("Сообщение отправлено");
-    }catch(e){b.disabled=false;b.textContent="Хочу это";toast("Не отправилось")}
-  };
-};
-
 const modal=$("ingrModal"), ingrInput=$("ingrInput"), resetBtn=$("resetSearch");
 $("openIngr").onclick=()=>{ modal.classList.add("show"); setTimeout(()=>ingrInput.focus(),100); };
 $("ingrCancel").onclick=()=>{ modal.classList.remove("show"); };
@@ -288,43 +254,117 @@ resetBtn.onclick = () => {
   toast("Список обновлен");
 };
 
-$("ingrSearch").onclick=()=>{
-  const query=ingrInput.value.toLowerCase().split(/[, ]+/).filter(x=>x.length>1);
-  if(!query.length){ toast("Введите хотя бы один ингредиент"); return; }
-  
-  let foundBase=0;
-  let html = "";
-  
-  // Ищем в твоих 33 блюдах
-  D.forEach((d, idx) => {
-    const ingrText = R[idx] ? R[idx][2].toLowerCase() : "";
-    const match = query.some(word => ingrText.includes(word));
-    if(match) {
-      foundBase++;
-      html += `<div class="c" style="--i:${foundBase}" data-i="${idx}"><div class="ph p${idx%5}">${d[0][0]}${img(d)}</div><h3>${d[0]}</h3><small>${R[idx][0]}</small></div>`;
-    }
-  });
-  
-  // Ищем в дополнительной базе (точное совпадение)
-  let foundExtra = 0;
-  EXTRA.forEach((item, idx) => {
-    const match = query.some(word => item[1].toLowerCase().includes(word));
-    if(match) {
-      foundExtra++;
-      html += `<div class="c" style="--i:${foundExtra}" data-extra="${idx}"><div class="ph p${idx%5}"><div class="placeholder-img">🍳</div></div><h3>${item[0]}</h3><small>Бонус</small></div>`;
-    }
-  });
-  
-  if(foundBase + foundExtra === 0) {
-    toast("Ничего не найдено 😔");
-    g.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0;">По вашему запросу ничего не найдено</p>`;
-  } else {
-    g.innerHTML = html;
-    toast("Найдено блюд: " + (foundBase + foundExtra));
-    resetBtn.classList.add("show");
+// Умный перевод (Google Translate API через бесплатный прокси)
+async function translateText(text, targetLang = 'ru') {
+  if(!text) return "";
+  try {
+    const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`);
+    const data = await res.json();
+    return data[0].map(item => item[0]).join('');
+  } catch(e) {
+    console.warn("Translate error", e);
+    return text; // Возвращаем оригинал, если перевод не удался
   }
+}
+
+$("ingrSearch").onclick=async ()=>{
+  const query=ingrInput.value.trim();
+  if(!query){ toast("Введите продукт"); return; }
   
+  toast("Ищем рецепты...");
   modal.classList.remove("show");
+  g.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0;">Загрузка...</p>`;
+  resetBtn.classList.add("show");
+
+  try {
+    // Переводим поисковый запрос на английский для базы данных
+    const enQuery = await translateText(query, 'en');
+    
+    const res = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?i=${encodeURIComponent(enQuery)}`);
+    const data = await res.json();
+    
+    if(!data.meals) {
+      g.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0;">Ничего не найдено (попробуйте другое слово)</p>`;
+      return;
+    }
+    
+    // Переводим названия блюд для карточек
+    const mealsWithRuNames = await Promise.all(data.meals.map(async m => {
+      const ruName = await translateText(m.strMeal);
+      return { ...m, ruName };
+    }));
+    
+    g.innerHTML = mealsWithRuNames.map(m => `
+      <div class="c" style="--i:0" onclick="openApiDish(${m.idMeal})">
+        <div class="ph p1"><img src="${m.strMealThumb}" alt="" loading="lazy"></div>
+        <h3>${m.ruName}</h3>
+        <small>API</small>
+      </div>
+    `).join("");
+    
+    toast("Найдено блюд: " + data.meals.length);
+  } catch(e) {
+    console.error(e);
+    g.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0;">Ошибка загрузки базы</p>`;
+  }
+};
+
+window.openApiDish = async function(id) {
+  dt.innerHTML = `<button class="back" onclick="this.parentElement.hidden=true;document.body.style.overflow=''">← Назад</button><div class="in"><p style="text-align:center;padding:40px;">Загрузка и перевод рецепта...</p></div>`;
+  dt.hidden = false; document.body.style.overflow = "hidden";
+  
+  try {
+    const res = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${id}`);
+    const data = await res.json();
+    const meal = data.meals[0];
+    
+    // Собираем ингредиенты
+    let engIngr = [];
+    for(let i=1; i<=20; i++) {
+      if(meal[`strIngredient${i}`]) {
+        engIngr.push(`${meal[`strIngredient${i}`]} — ${meal[`strMeasure${i}`]}`);
+      }
+    }
+    
+    // Переводим всё на русский (название, ингредиенты, инструкцию)
+    const [ruName, ruIngr, ruInst] = await Promise.all([
+      translateText(meal.strMeal),
+      translateText(engIngr.join('\n')),
+      translateText(meal.strInstructions)
+    ]);
+    
+    const ingrHtml = ruIngr.split('\n').map(i => `<li>${i}</li>`).join('');
+    const instHtml = ruInst.split('\n').filter(p=>p.trim()).map(p => `<div class="st"><div class="tm">Шаг</div><div>${p}</div></div>`).join('');
+    
+    dt.innerHTML = `<button class="back">← Назад</button>
+    <div class="big p1"><img src="${meal.strMealThumb}" alt=""></div>
+    <div class="in">
+      <h2>${ruName}</h2>
+      <span class="meta">Переведенный рецепт</span>
+      <div class="lb">Ингредиенты</div>
+      <ul>${ingrHtml}</ul>
+      <div class="lb">Инструкция</div>
+      ${instHtml}
+    </div>
+    <div class="bar"><button class="want">Хочу это</button></div>`;
+    
+    dt.querySelector(".back").onclick=()=>{dt.hidden=true;document.body.style.overflow=""};
+    
+    const b=dt.querySelector(".want");
+    b.onclick=async()=>{
+      if(!userName){dt.hidden=true;document.body.style.overflow="";showNameScreen();return}
+      b.disabled=true;b.textContent="Отправляю…";
+      try{
+        const text="🍽 "+userName+" выбрал(а) блюдо: "+ruName;
+        await fetch("https://api.telegram.org/bot"+TG_TOKEN+"/sendMessage", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id: TG_CHAT, text: text})});
+        b.textContent="Отправлено ✓";b.classList.add("ok");toast("Сообщение отправлено");
+      }catch(e){b.disabled=false;b.textContent="Хочу это";toast("Не отправилось")}
+    };
+    
+  } catch(e) {
+    dt.innerHTML = `<button class="back">← Назад</button><div class="in"><p>Ошибка загрузки рецепта</p></div>`;
+    dt.querySelector(".back").onclick=()=>{dt.hidden=true;document.body.style.overflow=""};
+  }
 };
 
 updateUserBadge();
